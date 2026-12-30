@@ -3966,5 +3966,869 @@
   "preco": 5621,
   "moeda": "BRL",
   "idade_dias": 7
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GRU-LIS",
+  "preco": 4184,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GRU-MAD",
+  "preco": 3841,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GRU-CDG",
+  "preco": 4656,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GRU-FCO",
+  "preco": 4198,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GIG-LIS",
+  "preco": 4691,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GIG-CDG",
+  "preco": 4878,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "GIG-FCO",
+  "preco": 4670,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FOR-LIS",
+  "preco": 3790,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FOR-MAD",
+  "preco": 3770,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FOR-CDG",
+  "preco": 4566,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FOR-FCO",
+  "preco": 4242,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "REC-LIS",
+  "preco": 6209,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "REC-MAD",
+  "preco": 5031,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "BSB-LIS",
+  "preco": 4718,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "BSB-CDG",
+  "preco": 4736,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "LIS-GRU",
+  "preco": 4635,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MXP-GRU",
+  "preco": 4574,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MAD-GRU",
+  "preco": 4099,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "CDG-GRU",
+  "preco": 5124,
+  "moeda": "BRL",
+  "idade_dias": 7
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "LIS-GIG",
+  "preco": 4779,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MXP-GIG",
+  "preco": 5307,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MAD-GIG",
+  "preco": 4744,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "CDG-GIG",
+  "preco": 5198,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FCO-GIG",
+  "preco": 4668,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "LIS-FOR",
+  "preco": 3829,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "LIS-REC",
+  "preco": 5486,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MAD-REC",
+  "preco": 4569,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "FCO-SSA",
+  "preco": 5785,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-02",
+  "rota": "MXP-BSB",
+  "preco": 4987,
+  "moeda": "BRL",
+  "idade_dias": 7
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GRU-LIS",
+  "preco": 3946,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GRU-MXP",
+  "preco": 5025,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GRU-MAD",
+  "preco": 3711,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GRU-CDG",
+  "preco": 4582,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GRU-FCO",
+  "preco": 4161,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GIG-LIS",
+  "preco": 4629,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GIG-CDG",
+  "preco": 4963,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "GIG-FCO",
+  "preco": 4647,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FOR-LIS",
+  "preco": 3743,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FOR-MAD",
+  "preco": 3846,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FOR-CDG",
+  "preco": 4876,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FOR-FCO",
+  "preco": 4006,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "REC-CDG",
+  "preco": 4882,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "SSA-MAD",
+  "preco": 4208,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "BSB-LIS",
+  "preco": 4572,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "LIS-GRU",
+  "preco": 3756,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MXP-GRU",
+  "preco": 4034,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MAD-GRU",
+  "preco": 3980,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "CDG-GRU",
+  "preco": 4616,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FCO-GRU",
+  "preco": 4113,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "LIS-GIG",
+  "preco": 4420,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MXP-GIG",
+  "preco": 4602,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MAD-GIG",
+  "preco": 4791,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "CDG-GIG",
+  "preco": 4518,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "LIS-FOR",
+  "preco": 3492,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MAD-FOR",
+  "preco": 3327,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "CDG-FOR",
+  "preco": 3660,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "FCO-FOR",
+  "preco": 3779,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "MAD-REC",
+  "preco": 4913,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-03",
+  "rota": "LIS-BSB",
+  "preco": 4408,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GRU-LIS",
+  "preco": 4282,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GRU-MXP",
+  "preco": 4145,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GRU-MAD",
+  "preco": 3565,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GRU-CDG",
+  "preco": 4025,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GRU-FCO",
+  "preco": 4461,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GIG-MXP",
+  "preco": 4961,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "GIG-CDG",
+  "preco": 5449,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "REC-LIS",
+  "preco": 4644,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "SSA-MAD",
+  "preco": 4259,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "LIS-GRU",
+  "preco": 3863,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "MXP-GRU",
+  "preco": 4349,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "MAD-GRU",
+  "preco": 3993,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "FCO-GRU",
+  "preco": 4193,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "LIS-GIG",
+  "preco": 4405,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "MXP-GIG",
+  "preco": 4493,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-04",
+  "rota": "CDG-GIG",
+  "preco": 5446,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GRU-LIS",
+  "preco": 4055,
+  "moeda": "BRL",
+  "idade_dias": 4
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GRU-MXP",
+  "preco": 4698,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GRU-MAD",
+  "preco": 3674,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GRU-CDG",
+  "preco": 4711,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GRU-FCO",
+  "preco": 4850,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "GIG-FCO",
+  "preco": 4769,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "FOR-LIS",
+  "preco": 5022,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "REC-MAD",
+  "preco": 4907,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "REC-FCO",
+  "preco": 4759,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "LIS-GRU",
+  "preco": 3832,
+  "moeda": "BRL",
+  "idade_dias": 7
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "MAD-GRU",
+  "preco": 4511,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "CDG-GRU",
+  "preco": 4558,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-05",
+  "rota": "CDG-GIG",
+  "preco": 4933,
+  "moeda": "BRL",
+  "idade_dias": 7
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GRU-LIS",
+  "preco": 3909,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GRU-MXP",
+  "preco": 4834,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GRU-MAD",
+  "preco": 3537,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GRU-CDG",
+  "preco": 5304,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GRU-FCO",
+  "preco": 4717,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GIG-MXP",
+  "preco": 5872,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "GIG-FCO",
+  "preco": 5984,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "REC-FCO",
+  "preco": 5280,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "LIS-GRU",
+  "preco": 4587,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "CDG-GIG",
+  "preco": 6372,
+  "moeda": "BRL",
+  "idade_dias": 6
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-06",
+  "rota": "FCO-GIG",
+  "preco": 5112,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GRU-LIS",
+  "preco": 5308,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GRU-MXP",
+  "preco": 5396,
+  "moeda": "BRL",
+  "idade_dias": 5
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GRU-MAD",
+  "preco": 4322,
+  "moeda": "BRL",
+  "idade_dias": 1
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GRU-CDG",
+  "preco": 5661,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GRU-FCO",
+  "preco": 5308,
+  "moeda": "BRL",
+  "idade_dias": 3
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "GIG-FCO",
+  "preco": 7002,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "REC-MAD",
+  "preco": 6684,
+  "moeda": "BRL",
+  "idade_dias": 0
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "LIS-GRU",
+  "preco": 4141,
+  "moeda": "BRL",
+  "idade_dias": 2
+ },
+ {
+  "data": "2026-12-30T12:51:24+00:00",
+  "mes": "2027-09",
+  "rota": "MXP-GIG",
+  "preco": 5119,
+  "moeda": "BRL",
+  "idade_dias": 5
  }
 ]
