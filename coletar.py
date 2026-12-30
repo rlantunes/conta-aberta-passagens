@@ -15,6 +15,8 @@ sys.dont_write_bytecode = True
 from cobertura import BASE, SITE, chamar, idade_horas  # noqa: E402
 
 MESES = ["2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-09"]
+# Volta em outro mês: até 120 dias depois da ida. Sai da mesma resposta da API, sem chamadas extras.
+ESTADIA_MAXIMA = 120
 BRASIL = ("GRU", "GIG", "FOR", "REC", "SSA", "BSB")
 EUROPA = ("LIS", "MXP", "MAD", "CDG", "FCO")
 ROTAS = [(b, e) for b in BRASIL for e in EUROPA] + [(e, b) for b in BRASIL for e in EUROPA]
@@ -40,6 +42,15 @@ LIMITE_CHAMADA = 20        # segundos por tentativa, contando a resposta inteira
 TENTATIVAS = 2             # por consulta
 LIMITE_COLETA = 22 * 60    # segundos para a coleta toda
 MAX_FALHAS_SEGUIDAS = 10   # rotas-mês seguidas sem nenhuma resposta
+
+
+def ida_no_mes(ida, volta, mes):
+    """Ida no mês pedido; a volta pode cair em outro mês, até ESTADIA_MAXIMA dias depois."""
+    try:
+        estadia = (datetime.date.fromisoformat(volta[:10]) - datetime.date.fromisoformat(ida[:10])).days
+    except ValueError:
+        return False
+    return ida.startswith(mes) and 0 <= estadia <= ESTADIA_MAXIMA
 
 
 def chamar_limitado(caminho, params, token):
@@ -106,7 +117,7 @@ def busca_v2(origem, destino, mes, token, agora):
     for item in corpo.get("data") or []:
         ida = str(item.get("depart_date") or "")
         volta = str(item.get("return_date") or "")
-        if not (item.get("value") and item.get("trip_class") == 0 and no_mes(ida, volta, mes)):
+        if not (item.get("value") and item.get("trip_class") == 0 and ida_no_mes(ida, volta, mes)):
             continue
         horas = idade_horas(item.get("found_at"), agora)
         # Formato de busca do site: origem + DDMM da ida + destino + DDMM da volta + 1 adulto.
@@ -187,8 +198,10 @@ def main():
             achados_v2, erros_v2 = busca_v2(origem, destino, mes, token, agora)
             erros += erros_v2
             opcoes = combina(achados_v3, achados_v2)
-            ofertas = [o for o in opcoes if o["tipo_link"] == "oferta"]
-            preco = min(ofertas or opcoes, key=lambda a: a["valor"]) if opcoes else None
+            # Melhor preço do mês (e histórico e alertas): só ida e volta dentro do mês.
+            mesmos = [o for o in opcoes if o["volta"].startswith(mes)]
+            ofertas = [o for o in mesmos if o["tipo_link"] == "oferta"]
+            preco = min(ofertas or mesmos, key=lambda a: a["valor"]) if mesmos else None
             for erro in sorted(set(str(e) for e in erros)):
                 print("  {}: erro {}".format(rotulo, erro.replace(token, "***")))
             if any("401" in str(e) for e in erros):
