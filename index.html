@@ -161,9 +161,9 @@ function variacao(rota) {
   if (regs.length < 2) return "";
   const primeiro = regs[0], dif = p.valor - primeiro.preco;
   const desde = `desde a primeira coleta registrada (${dataBR(primeiro.data.slice(0,10))}: ${dinheiro(primeiro.preco, primeiro.moeda)})`;
-  if (dif === 0) return `<p>Sem variação ${desde}.</p>`;
+  if (dif === 0) return `<p>Melhor preço do mês: sem variação ${desde}.</p>`;
   const pct = primeiro.preco ? ` (${(Math.abs(dif) / primeiro.preco * 100).toFixed(1).replace(".", ",")}%)` : "";
-  return `<p>${dif < 0 ? "Caiu" : "Subiu"} ${dinheiro(Math.abs(dif), p.moeda)}${pct} ${desde}.</p>`;
+  return `<p>Melhor preço do mês: ${dif < 0 ? "caiu" : "subiu"} ${dinheiro(Math.abs(dif), p.moeda)}${pct} ${desde}.</p>`;
 }
 function blocoAlerta(rota) {
   return `${variacao(rota)}
@@ -175,8 +175,34 @@ function blocoAlerta(rota) {
 function diasEntre(a, b){
   return Math.round((Date.parse(String(a).slice(0,10)) - Date.parse(String(b).slice(0,10))) / 864e5);
 }
-function blocoDatas(rota){
+// Datas escolhidas no topo. "completas" = ida e volta preenchidas e em ordem.
+function escolha(){
   const ida = $("ida").value || "", volta = $("volta").value || "";
+  const invertidas = !!ida && !!volta && volta < ida;
+  return {ida, volta, invertidas, completas: !!ida && !!volta && !invertidas};
+}
+// Menor preço em cache exatamente na ida e na volta escolhidas, ou null.
+function precoExato(rota){
+  const {ida, volta, completas} = escolha(), r = precoDe(rota);
+  if (!completas || !r) return null;
+  return [r.preco, ...(r.opcoes || [])]
+    .filter(o => o && typeof o.valor === "number" && o.ida === ida && o.volta === volta)
+    .sort((a, b) => a.valor - b.valor)[0] ?? null;
+}
+// Código de afiliado, lido dos links já coletados.
+const MARCADOR = (() => {
+  for (const lista of Object.values(dados?.meses ?? {})) for (const r of lista) {
+    const m = /[?&]marker=(\w+)/.exec(r.preco?.link || "");
+    if (m) return m[1];
+  }
+  return "";
+})();
+function linkBusca(rota, ida, volta){
+  const [de, para] = rota.split("-"), ddmm = d => d.slice(8,10) + d.slice(5,7);
+  return `https://www.aviasales.com/search/${de}${ddmm(ida)}${para}${ddmm(volta)}1${MARCADOR ? "?marker=" + MARCADOR : ""}`;
+}
+function blocoDatas(rota){
+  const {ida, volta} = escolha();
   if ((!ida && !volta) || !dados) return "";
   const r = precoDe(rota);
   const ops = r && r.opcoes && r.opcoes.length ? r.opcoes : (r && r.preco ? [r.preco] : []);
@@ -195,25 +221,39 @@ function blocoDatas(rota){
   if (ida) partes.push(`ida ${di ? dias(di) : "na data exata"}`);
   if (volta) partes.push(`volta ${dv ? dias(dv) : "na data exata"}`);
   const link = urlSegura(o.link);
-  return `<div class="alerta"><p><strong>Preço visto para ida em ${esc(dataBR(o.ida))} e volta em ${esc(dataBR(o.volta))}: ${esc(dinheiro(o.valor, o.moeda))}</strong></p>
+  return `<div class="alerta"><p><strong>Datas mais próximas com preço: ida em ${esc(dataBR(o.ida))}, volta em ${esc(dataBR(o.volta))}: ${esc(dinheiro(o.valor, o.moeda))}</strong></p>
     <p>Diferença para as datas que você escolheu: ${partes.join("; ")}.</p>
     <p>${idadeTexto(o)}, confirme no site</p>
     ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer sponsored">${o.tipo_link === "busca" ? "Buscar estas datas na Aviasales" : "Ver oferta na Aviasales"}</a> (pode haver comissão de afiliado)</p>` : ""}</div>`;
 }
 function blocoDinheiro(rota){
-  return blocoDatas(rota) + blocoMes(rota);
+  const {ida, volta, invertidas, completas} = escolha();
+  if (!dados || (!ida && !volta)) return blocoMes(rota);
+  if (invertidas) return `<div class="aviso"><strong>A volta está antes da ida.</strong> Corrija as datas no topo da página.</div>` + blocoMes(rota, true);
+  if (!completas) return blocoDatas(rota) + blocoMes(rota, true);
+  const exato = precoExato(rota), doMes = precoDe(rota)?.preco;
+  if (exato) return `<div>Em dinheiro, nas suas datas <span class="selo">preço em cache</span></div>` + detalhePreco(exato)
+    + (doMes && doMes.valor < exato.valor ? `<p class="mu">Melhor preço de ${MESES[mes]}: ${esc(dinheiro(doMes.valor, doMes.moeda))}, ida ${esc(dataBR(doMes.ida))}, volta ${esc(dataBR(doMes.volta))}.</p>` : "");
+  return `<div>Em dinheiro, nas suas datas</div>
+    <p><strong>Ida ${esc(dataBR(ida))}, volta ${esc(dataBR(volta))}</strong></p>
+    <p>Sem preço em cache para estas datas exatas.</p>
+    ${ida.slice(0,7) !== volta.slice(0,7) ? `<p class="mu">Só coletamos viagens com ida e volta no mesmo mês.</p>` : ""}
+    <p><a href="${esc(linkBusca(rota, ida, volta))}" target="_blank" rel="noopener noreferrer sponsored">Buscar as suas datas na Aviasales</a> <span class="mu">(pode haver comissão de afiliado)</span></p>`
+    + blocoDatas(rota) + blocoMes(rota, true);
 }
-function blocoMes(rota){
+function blocoMes(rota, outrasDatas){
   const r = precoDe(rota), p = r && r.preco;
   if (!dados) return `<div>Em dinheiro</div><p>Sem coleta ainda.</p>`;
   if (!p || typeof p.valor !== "number") {
     return `<div>Em dinheiro</div><p>${r && r.falhou ? "A consulta falhou nesta coleta." : !rotasDoMes() ? `${MESES[mes]} ainda não foi coletado.` : `Sem preço em cache para ${MESES[mes]}.`}</p>`;
   }
+  return `<div${outrasDatas ? ' style="margin-top:12px"' : ""}>${outrasDatas ? `Melhor preço de ${MESES[mes]}, em outras datas` : "Em dinheiro"} <span class="selo">preço em cache</span></div>` + detalhePreco(p);
+}
+function detalhePreco(p){
   const idade = idadeTexto(p);
   const busca = p.tipo_link === "busca";
   const link = urlSegura(p.link);
-  return `<div>Em dinheiro <span class="selo">preço em cache</span></div>
-    <div class="big">${esc(dinheiro(p.valor, p.moeda))}</div>
+  return `<div class="big">${esc(dinheiro(p.valor, p.moeda))}</div>
     <p>Moeda: ${esc(p.moeda)} · ida ${esc(dataBR(p.ida))}, volta ${esc(dataBR(p.volta))}</p>
     <p>Market usado na busca: ${p.mercado ? esc(p.mercado.toUpperCase()) : "não informado"}</p>
     <p><strong>${idade}, confirme no site</strong></p>
@@ -291,11 +331,15 @@ function redesenhar(){
 }
 $("mes").addEventListener("change", () => {
   mes = $("mes").value;
+  // datas de outro mês não valem mais
+  if ($("ida").value && $("ida").value.slice(0,7) !== mes) $("ida").value = $("volta").value = "";
+  $("volta").min = $("ida").value;
   redesenhar();
 });
 ["ida","volta"].forEach(id => $(id).addEventListener("change", () => {
   const m = ($("ida").value || "").slice(0,7);
   if (MESES[m]) { mes = m; $("mes").value = m; }
+  $("volta").min = $("ida").value;
   redesenhar();
 }));
 $("de").addEventListener("change", escolher);
@@ -336,7 +380,7 @@ function conta(rotulo, milhas, taxa, ref, preco){
   return html + `<p class="veredito">${veredito}</p>`;
 }
 function calcular(rota){
-  const t = MILHAS[chave(rota)], e = estado(rota), r = precoDe(rota), p = r && r.preco;
+  const t = MILHAS[chave(rota)], e = estado(rota), exato = precoExato(rota), p = exato || precoDe(rota)?.preco;
   const preco = p && typeof p.valor === "number" && p.moeda === "BRL" ? p.valor : null;
   const ref = refs[programa[rota]];
   const valores = e.milhas > 0 ? [{rotulo:"Com o número que você digitou", milhas:e.milhas}] : t ? t.valores : [];
@@ -346,6 +390,8 @@ function calcular(rota){
   if (e.taxas === null) falta.push("taxas");
   if (!(ref > 0)) falta.push("valor do seu milheiro (campo no topo)");
   let html = falta.length ? `<p class="mu">Para comparar falta: ${falta.join(", ")}.</p>` : "";
+  if (preco !== null && valores.length && e.taxas !== null && !exato && (escolha().ida || escolha().volta))
+    html += `<p class="mu">Esta conta usa o melhor preço de ${MESES[mes]} (ida ${esc(dataBR(p.ida))}, volta ${esc(dataBR(p.volta))}), não as datas que você escolheu.</p>`;
   if (e.taxas !== null) html += valores.map(v => conta(v.rotulo, v.milhas, e.taxas, ref, preco)).join("");
   else if (ref > 0) html += valores.map(v => `${v.rotulo ? `<p><strong>${v.rotulo} (${mil(v.milhas)})</strong></p>` : ""}<p>Custo em milhas pelo seu milheiro: <strong>${brl(v.milhas/1000*ref)} + taxas não informadas</strong></p>`).join("");
   if (t && t.aviso && !(e.milhas > 0)) html += `<p class="mu">${t.aviso}</p>`;
