@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Protótipo: dinheiro × milhas</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2330;--mu:#5d6778;--bd:#dde1e8;--ok:#0f6b4f;--okbg:#e3f3ec;--es:#8a5300;--esbg:#fdf0d5;--ln:#1b57c4}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--tx:#e8ebf1;--mu:#9aa4b5;--bd:#2d3441;--ok:#7fd8b6;--okbg:#153528;--es:#f4c56a;--esbg:#3a2c0f;--ln:#8db4ff}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:20px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0}
+p{margin:4px 0}.mu{color:var(--mu);font-size:.85rem}a{color:var(--ln)}
+.aviso,.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-top:14px}
+.aviso{background:var(--esbg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.col{border:1px solid var(--bd);border-radius:8px;padding:12px;min-width:0}
+.big{font-size:1.5rem;font-weight:700}
+.selo{background:var(--esbg);color:var(--es);border-radius:4px;padding:1px 6px;font-size:.75rem;font-weight:700}
+.veredito{background:var(--okbg);color:var(--ok);border-radius:8px;padding:10px 12px;font-weight:600}
+input,select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:4px 6px}
+input{width:7em}input[type=date]{width:11em}.alerta{background:var(--okbg);border:2px solid var(--ok);border-radius:6px;padding:8px;font-weight:700}input.url,input.txt{width:100%;box-sizing:border-box}
+label{display:inline-block;margin:6px 14px 0 0}
+label.bloco{display:block;margin-right:0}
+.par{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+</style>
+</head>
+<body>
+<main>
+<h1>Dinheiro ou milhas? A conta aberta</h1>
+<p class="mu">Protótipo local · Brasil ↔ Europa · econômica, ida e volta, 1 adulto · fevereiro a junho e setembro de 2027</p>
+<div class="card">
+  <div class="par">
+    <label>De onde você parte?<br><select id="de"></select></label>
+    <label>Para onde você vai?<br><select id="para"></select></label>
+    <label>Mês da viagem <select id="mes"></select></label>
+    <label>Ida <input type="date" id="ida"></label>
+    <label>Volta <input type="date" id="volta"></label>
+  <button type="button" id="inverter">Inverter</button>
+  </div>
+</div>
+<div id="escolhida" aria-live="polite"></div>
+<div class="aviso">
+    <p><strong>Protótipo em validação:</strong> página de teste, pode ter erros e mudar sem aviso. Não vendemos passagens.</p>
+<p><strong>Preço em dinheiro:</strong> preço em cache da Aviasales Data API, não é cotação ao vivo. Confirme no site antes de decidir.</p>
+<p><strong>Milhas:</strong> estimativa preenchida à mão, não é consulta ao vivo nem garantia de assento. Onde não há fonte confiável, o campo fica vazio para você preencher.</p>
+<p><strong>Comissão:</strong> os links de compra podem render comissão de afiliado. Isso não altera a ordem dos resultados: as rotas aparecem sempre na mesma ordem fixa.</p>
+<p class="mu" id="coleta"></p>
+</div>
+<div class="card">
+<strong>Quanto vale o seu milheiro (R$ por 1.000 milhas)?</strong>
+<p class="mu">Use o que você pagou ou pagaria por elas. Os valores iniciais de Smiles, LATAM Pass e Azul são a referência publicada pelo Melhores Destinos (julho/2026), não verificada por nós. Os de Iberia Club (Avios) e TAP Miles&amp;Go têm a fonte e a data indicadas no próprio campo, também não verificadas por nós. Todos podem ser editados.</p>
+<div id="refs"></div>
+</div>
+<div id="rotas"></div>
+<div class="card mu">
+<strong>Como a conta é feita</strong>
+<p>Custo em milhas = (milhas ÷ 1.000) × seu milheiro + taxas.</p>
+<p>Valor implícito do milheiro = (preço em dinheiro − taxas) ÷ milhas × 1.000.</p>
+<p>Diferença de até 5% no custo: empate. O custo em milhas pede milhas, taxas e seu milheiro; o valor implícito pede preço em reais, milhas e taxas.</p>
+<p>Informe milhas e taxas de ida e volta somadas. A conta não inclui bagagem, escalas, disponibilidade de assento nem as milhas que você ganharia pagando em dinheiro.</p>
+</div>
+</main>
+<script src="precos.js"></script>
+<script>
+"use strict";
+// Tabela manual de milhas (ida e volta, 1 adulto, econômica).
+// MILHAS só tem as combinações rota + programa que têm fonte. As demais ficam "sem fonte confiável".
+const PROGRAMAS = {
+  "Smiles":          {link:"https://www.smiles.com.br", ref:16},
+  "LATAM Pass":      {link:"https://www.latamairlines.com/br/pt", ref:26},
+  "Azul Fidelidade": {link:"https://www.voeazul.com.br", ref:13},
+  "Iberia Club":     {link:"https://www.iberia.com", ref:63, rotulo:"via transferência Esfera com desconto, referência de 28/12/2026 (cartoesdecredito.me)"},
+  "TAP Miles&Go":    {link:"https://www.flytap.com", ref:48.03, rotulo:"via clube anual, referência de 02/12/2026 (Alta Renda Blog)"}
+};
+const MILHAS = {
+  "GRU-MAD|Iberia Club": {
+    valores: [{rotulo:"Baixa temporada", milhas:40000}, {rotulo:"Alta temporada", milhas:48500}],
+    unidade: "Avios", taxas: null,
+    fonte: "Tabela de resgate Iberia Club Brasil-Europa (cartoeseviagens.com.br), referência de outubro de 2026. Oferta de 20.000 por trecho para março a maio de 2027 (Melhores Destinos, 28/07/2026).",
+    aviso: ""
+  },
+  "GRU-LIS|TAP Miles&Go": {
+    valores: [{rotulo:"", milhas:89800}],
+    unidade: "milhas", taxas: 526,
+    fonte: "Fonte oficial flytap.com, consultado em 29/12/2026.",
+    aviso: "Atenção: é referência de novembro de 2027, não de maio. Serve só como ordem de grandeza."
+  }
+};
+const BRASIL = ["GRU","GIG","FOR","REC","SSA","BSB"], EUROPA = ["LIS","MXP","MAD","CDG","FCO"];
+const AEROPORTOS = {GRU:"São Paulo", GIG:"Rio de Janeiro", FOR:"Fortaleza", REC:"Recife", SSA:"Salvador", BSB:"Brasília",
+  LIS:"Lisboa", MXP:"Milão", MAD:"Madri", CDG:"Paris", FCO:"Roma"};
+const pares = (de, para) => de.flatMap(a => para.map(b => [`${a}-${b}`]));
+const ROTAS = [...pares(BRASIL, EUROPA), ...pares(EUROPA, BRASIL)];
+const INICIAL_EUROPA = {LIS:"TAP Miles&Go", MXP:"LATAM Pass", MAD:"Iberia Club", CDG:"Smiles", FCO:"Smiles"};
+const PROGRAMA_INICIAL = Object.fromEntries(ROTAS.map(([r]) => [r, INICIAL_EUROPA[r.split("-").find(x => EUROPA.includes(x))]]));
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dinheiro = (v, moeda) => {
+  try { return v.toLocaleString("pt-BR",{style:"currency",currency:moeda}); }
+  catch (e) { return moeda + " " + v.toLocaleString("pt-BR"); }
+};
+const brl = v => dinheiro(v, "BRL");
+const dataBR = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split("-").reverse().join("/") : s;
+const urlSegura = u => /^https:\/\//i.test(u || "") ? u : "";
+const numero = s => { const n = parseFloat(s); return Number.isFinite(n) && n >= 0 ? n : null; };
+const mil = v => v.toLocaleString("pt-BR");
+
+const dados = window.PRECOS && (window.PRECOS.meses || Array.isArray(window.PRECOS.rotas)) ? window.PRECOS : null;
+const MESES = {"2027-02":"fevereiro de 2027", "2027-03":"março de 2027", "2027-04":"abril de 2027",
+  "2027-05":"maio de 2027", "2027-06":"junho de 2027", "2027-09":"setembro de 2027"};
+let mes = "2027-05";
+// precos.js antigo (um mês só) continua valendo para o mês dele
+const rotasDoMes = () => !dados ? null : dados.meses ? dados.meses[mes] : (dados.mes || "2027-05") === mes ? dados.rotas : null;
+const precoDe = rota => rotasDoMes()?.find(r => r.rota === rota) ?? null;
+const refs = Object.fromEntries(Object.entries(PROGRAMAS).map(([p,o]) => [p, o.ref]));
+
+$("coleta").textContent = dados
+  ? "Última coleta: " + new Date(dados.coletado_em_utc).toLocaleString("pt-BR") + "."
+  : "Ainda não há preços coletados. Nenhum preço é mostrado até lá.";
+
+function idadeTexto(p) {
+  let idade = "idade do preço desconhecida";
+  if (typeof p.idade_dias === "number") {
+    // soma os dias passados desde a coleta, para a idade não ficar parada
+    const desde = Math.max(Math.floor((Date.now() - Date.parse(dados.coletado_em_utc)) / 86400000) || 0, 0);
+    const d = p.idade_dias + desde;
+    idade = d === 0 ? "visto há menos de 1 dia" : d === 1 ? "visto há 1 dia" : `visto há ${d} dias`;
+  }
+  return idade;
+}
+
+// alerta salvo só neste navegador
+const chaveAlerta = rota => "alerta:" + rota + ":" + mes;
+function lerLimite(rota) {
+  try {
+    // alerta salvo antes da escolha de mês vale para maio
+    const v = localStorage.getItem(chaveAlerta(rota)) ?? (mes === "2027-05" ? localStorage.getItem("alerta:" + rota) : null);
+    return Number(v) || null;
+  } catch { return null; }
+}
+function avisoAlerta(rota) {
+  const limite = lerLimite(rota);
+  if (limite === null) return `<p class="mu">Nenhum alerta salvo para esta rota em ${MESES[mes]}.</p>`;
+  const salvo = `<p class="mu">Alerta salvo para ${MESES[mes]}: abaixo de ${brl(limite)}.</p>`;
+  const p = precoDe(rota)?.preco;
+  if (!p || typeof p.valor !== "number" || p.moeda !== "BRL")
+    return salvo + `<p class="mu">Sem preço em reais nesta coleta para comparar.</p>`;
+  if (p.valor >= limite) return salvo;
+  return `<p class="alerta" role="alert">Abaixo do seu limite: ${brl(p.valor)} (${idadeTexto(p)}, confirme no site)</p>` + salvo;
+}
+function variacao(rota) {
+  const p = precoDe(rota)?.preco;
+  if (!p || typeof p.valor !== "number" || !Array.isArray(dados.historico)) return "";
+  const regs = dados.historico
+    .filter(h => h.rota === rota && (h.mes || "2027-05") === mes && h.moeda === p.moeda && typeof h.preco === "number")
+    .sort((a, b) => Date.parse(a.data) - Date.parse(b.data));
+  if (regs.length < 2) return "";
+  const primeiro = regs[0], dif = p.valor - primeiro.preco;
+  const desde = `desde a primeira coleta registrada (${dataBR(primeiro.data.slice(0,10))}: ${dinheiro(primeiro.preco, primeiro.moeda)})`;
+  if (dif === 0) return `<p>Sem variação ${desde}.</p>`;
+  const pct = primeiro.preco ? ` (${(Math.abs(dif) / primeiro.preco * 100).toFixed(1).replace(".", ",")}%)` : "";
+  return `<p>${dif < 0 ? "Caiu" : "Subiu"} ${dinheiro(Math.abs(dif), p.moeda)}${pct} ${desde}.</p>`;
+}
+function blocoAlerta(rota) {
+  return `${variacao(rota)}
+  <p><label>Avise-me abaixo de R$ <input type="number" min="1" step="1" inputmode="numeric" data-alerta="${rota}" value="${lerLimite(rota) ?? ""}"></label>
+  <button type="button" data-salvar="${rota}">Salvar alerta</button></p>
+  <div id="aviso-${rota}" aria-live="polite">${avisoAlerta(rota)}</div>`;
+}
+
+function diasEntre(a, b){
+  return Math.round((Date.parse(String(a).slice(0,10)) - Date.parse(String(b).slice(0,10))) / 864e5);
+}
+function blocoDatas(rota){
+  const ida = $("ida").value || "", volta = $("volta").value || "";
+  if ((!ida && !volta) || !dados) return "";
+  const r = precoDe(rota);
+  const ops = r && r.opcoes && r.opcoes.length ? r.opcoes : (r && r.preco ? [r.preco] : []);
+  let melhor = null;
+  for (const o of ops) {
+    if (!o || typeof o.valor !== "number") continue;
+    const di = ida ? diasEntre(o.ida, ida) : 0, dv = volta ? diasEntre(o.volta, volta) : 0;
+    const total = Math.abs(di) + Math.abs(dv), maior = Math.max(Math.abs(di), Math.abs(dv));
+    if (!Number.isFinite(total)) continue;
+    if (!melhor || total < melhor.total || (total === melhor.total && o.valor < melhor.o.valor)) melhor = {o, di, dv, total, maior};
+  }
+  if (!melhor || melhor.maior > 7) return `<div class="alerta">Não há preço em cache perto das datas que você escolheu (até 7 dias de diferença). O melhor preço do mês continua abaixo.</div>`;
+  const {o, di, dv} = melhor;
+  const dias = n => `${Math.abs(n)} ${Math.abs(n) === 1 ? "dia" : "dias"} ${n > 0 ? "depois" : "antes"}`;
+  const partes = [];
+  if (ida) partes.push(`ida ${di ? dias(di) : "na data exata"}`);
+  if (volta) partes.push(`volta ${dv ? dias(dv) : "na data exata"}`);
+  const link = urlSegura(o.link);
+  return `<div class="alerta"><p><strong>Preço visto para ida em ${esc(dataBR(o.ida))} e volta em ${esc(dataBR(o.volta))}: ${esc(dinheiro(o.valor, o.moeda))}</strong></p>
+    <p>Diferença para as datas que você escolheu: ${partes.join("; ")}.</p>
+    <p>${idadeTexto(o)}, confirme no site</p>
+    ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer sponsored">${o.tipo_link === "busca" ? "Buscar estas datas na Aviasales" : "Ver oferta na Aviasales"}</a> (pode haver comissão de afiliado)</p>` : ""}</div>`;
+}
+function blocoDinheiro(rota){
+  return blocoDatas(rota) + blocoMes(rota);
+}
+function blocoMes(rota){
+  const r = precoDe(rota), p = r && r.preco;
+  if (!dados) return `<div>Em dinheiro</div><p>Sem coleta ainda.</p>`;
+  if (!p || typeof p.valor !== "number") {
+    return `<div>Em dinheiro</div><p>${r && r.falhou ? "A consulta falhou nesta coleta." : !rotasDoMes() ? `${MESES[mes]} ainda não foi coletado.` : `Sem preço em cache para ${MESES[mes]}.`}</p>`;
+  }
+  const idade = idadeTexto(p);
+  const busca = p.tipo_link === "busca";
+  const link = urlSegura(p.link);
+  return `<div>Em dinheiro <span class="selo">preço em cache</span></div>
+    <div class="big">${esc(dinheiro(p.valor, p.moeda))}</div>
+    <p>Moeda: ${esc(p.moeda)} · ida ${esc(dataBR(p.ida))}, volta ${esc(dataBR(p.volta))}</p>
+    <p>Market usado na busca: ${p.mercado ? esc(p.mercado.toUpperCase()) : "não informado"}</p>
+    <p><strong>${idade}, confirme no site</strong></p>
+    ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer sponsored">${busca ? "Buscar estas datas na Aviasales" : "Ver oferta na Aviasales"}</a></p>` : ""}
+    ${busca ? `<p class="mu">Este link abre uma busca, não a oferta exata. O preço pode ser outro.</p>` : ""}
+    <p class="mu">Pode haver comissão de afiliado, sem alterar a ordem dos resultados.</p>`;
+}
+
+const programa = {...PROGRAMA_INICIAL};
+const digitado = {}; // o que a pessoa digitou, separado por rota + programa
+const chave = rota => rota + "|" + programa[rota];
+function estado(rota){
+  const k = chave(rota), t = MILHAS[k];
+  return digitado[k] ??= {milhas:null, taxas:t ? t.taxas : null};
+}
+
+function blocoMilhas(rota){
+  const prog = programa[rota], t = MILHAS[chave(rota)], e = estado(rota);
+  const opcoes = Object.keys(PROGRAMAS).map(p => `<option${p === prog ? " selected" : ""}>${esc(p)}</option>`).join("");
+  const tabela = !t ? `<p><strong>Sem fonte confiável</strong></p>
+    <p class="mu">Preencha com o que você viu no site do programa, ida e volta somadas.</p>`
+    : t.valores.map(v => `<div class="big">${mil(v.milhas)} ${t.unidade}</div>
+      <p class="mu">${v.rotulo ? v.rotulo + ", " : ""}ida e volta, econômica${v.rotulo ? ", referência de maio de 2027" : ""}</p>`).join("")
+    + `<p><strong>${t.taxas === null ? "Taxas não informadas" : "+ " + brl(t.taxas) + " de taxas"}</strong></p>
+    ${t.aviso ? `<p class="veredito" style="background:var(--esbg);color:var(--es)">${t.aviso}</p>` : ""}
+    ${mes === "2027-05" ? "" : `<p class="mu"><strong>Esta estimativa não é uma cotação de ${MESES[mes]}.</strong> Confirme no site do programa.</p>`}
+    <p class="mu">${t.fonte}</p>`;
+  return `<div>Em milhas <span class="selo">estimativa manual</span></div>
+    <label class="bloco">Programa <select data-rota="${rota}" data-campo="prog">${opcoes}</select></label>
+    ${tabela}
+    <p class="mu">Site oficial: <a href="${esc(PROGRAMAS[prog].link)}" target="_blank" rel="noopener noreferrer">${esc(prog)}</a></p>
+    <label class="bloco">${t ? "Viu outro número? Milhas" : "Milhas"}, ida e volta <input type="number" min="0" step="500" data-rota="${rota}" data-campo="milhas" value="${esc(e.milhas)}" placeholder="digite"></label>
+    <label class="bloco">Taxas em R$ <input type="number" min="0" step="0.01" data-rota="${rota}" data-campo="taxas" value="${esc(e.taxas)}" placeholder="digite"></label>`;
+}
+
+// Os campos são criados uma vez só; ao digitar, apenas o resultado é recalculado.
+const cartao = ([rota]) => `<section class="card" id="card-${rota}">
+  <h2>${rota.split("-").map(c => `${AEROPORTOS[c]} (${c})`).join(" → ")}</h2>
+  <div class="cols"><div class="col">${blocoDinheiro(rota)}</div><div class="col" id="milhas-${rota}">${blocoMilhas(rota)}</div></div>
+  <div id="res-${rota}"></div>
+  <div class="bloco">${blocoAlerta(rota)}</div></section>`;
+const desenhar = () => $("rotas").innerHTML = [["Brasil para Europa", r => BRASIL.includes(r.split("-")[0])], ["Europa para Brasil", r => EUROPA.includes(r.split("-")[0])]]
+  .map(([titulo, f]) => `<h2>${titulo}</h2>` + ROTAS.filter(([r]) => f(r)).map(cartao).join("")).join("");
+desenhar();
+
+// Seletor: o cartão escolhido sobe para o topo e volta ao lugar quando a escolha muda,
+// para não existirem dois campos com o mesmo id.
+for (const id of ["de", "para"]) $(id).innerHTML = `<option value="">Escolha</option>` +
+  Object.entries(AEROPORTOS).map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
+let lugar = null;
+function escolher() {
+  if (lugar) { lugar.replaceWith($("escolhida").querySelector("section")); lugar = null; }
+  $("escolhida").innerHTML = "";
+  const de = $("de").value, para = $("para").value;
+  if (!de || !para) return;
+  const card = $(`card-${de}-${para}`);
+  if (!card) {
+    $("escolhida").innerHTML = `<div class="aviso"><strong>Ainda não acompanhamos esta rota.</strong> Escolha uma das rotas disponíveis listadas abaixo.</div>`;
+    return;
+  }
+  lugar = document.createElement("p");
+  lugar.className = "mu";
+  lugar.textContent = `${AEROPORTOS[de]} (${de}) → ${AEROPORTOS[para]} (${para}): mostrada no topo da página.`;
+  card.replaceWith(lugar);
+  $("escolhida").append(card);
+}
+$("mes").innerHTML = Object.entries(MESES).map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+$("mes").value = mes;
+function redesenhar(){
+  lugar = null;
+  $("escolhida").innerHTML = "";
+  desenhar();
+  ROTAS.forEach(([r]) => calcular(r));
+  escolher();
+}
+$("mes").addEventListener("change", () => {
+  mes = $("mes").value;
+  redesenhar();
+});
+["ida","volta"].forEach(id => $(id).addEventListener("change", () => {
+  const m = ($("ida").value || "").slice(0,7);
+  if (MESES[m]) { mes = m; $("mes").value = m; }
+  redesenhar();
+}));
+$("de").addEventListener("change", escolher);
+$("para").addEventListener("change", escolher);
+$("inverter").addEventListener("click", () => {
+  [$("de").value, $("para").value] = [$("para").value, $("de").value];
+  escolher();
+});
+
+document.querySelector("main").addEventListener("click", ev => {
+  const rota = ev.target.dataset.salvar;
+  if (!rota) return;
+  const campo = document.querySelector(`input[data-alerta="${rota}"]`);
+  const limite = Number(campo.value);
+  let erro = "";
+  try {
+    if (campo.value.trim() === "") {
+      localStorage.removeItem(chaveAlerta(rota));
+      if (mes === "2027-05") localStorage.removeItem("alerta:" + rota);
+    }
+    else if (limite > 0) localStorage.setItem(chaveAlerta(rota), String(limite));
+    else erro = "Digite um valor maior que zero.";
+  } catch { erro = "O navegador não deixou salvar o alerta."; }
+  $("aviso-" + rota).innerHTML = erro ? `<p role="alert">${erro}</p>` : avisoAlerta(rota);
+});
+
+function conta(rotulo, milhas, taxa, ref, preco){
+  const titulo = rotulo ? `<p><strong>${rotulo} (${mil(milhas)})</strong></p>` : "";
+  const custo = ref > 0 ? milhas/1000*ref + taxa : null;
+  let html = titulo + (custo === null ? "" : `<p>Custo em milhas pelo seu milheiro, com taxas: <strong>${brl(custo)}</strong></p>`);
+  if (preco === null) return html;
+  html += `<p>Valor implícito de cada 1.000 milhas: <strong>${brl((preco - taxa)/milhas*1000)}</strong></p>`;
+  if (custo === null) return html;
+  const dif = preco - custo;
+  const veredito = Math.abs(dif) <= preco*0.05 ? `Empate: a diferença é de ${brl(Math.abs(dif))}.`
+    : dif > 0 ? `Milhas compensam: cerca de ${brl(dif)} a menos, pelo seu milheiro.`
+    : `Dinheiro compensa: cerca de ${brl(-dif)} a menos, pelo seu milheiro.`;
+  return html + `<p class="veredito">${veredito}</p>`;
+}
+function calcular(rota){
+  const t = MILHAS[chave(rota)], e = estado(rota), r = precoDe(rota), p = r && r.preco;
+  const preco = p && typeof p.valor === "number" && p.moeda === "BRL" ? p.valor : null;
+  const ref = refs[programa[rota]];
+  const valores = e.milhas > 0 ? [{rotulo:"Com o número que você digitou", milhas:e.milhas}] : t ? t.valores : [];
+  const falta = [];
+  if (preco === null) falta.push("preço em reais");
+  if (!valores.length) falta.push("milhas");
+  if (e.taxas === null) falta.push("taxas");
+  if (!(ref > 0)) falta.push("valor do seu milheiro (campo no topo)");
+  let html = falta.length ? `<p class="mu">Para comparar falta: ${falta.join(", ")}.</p>` : "";
+  if (e.taxas !== null) html += valores.map(v => conta(v.rotulo, v.milhas, e.taxas, ref, preco)).join("");
+  else if (ref > 0) html += valores.map(v => `${v.rotulo ? `<p><strong>${v.rotulo} (${mil(v.milhas)})</strong></p>` : ""}<p>Custo em milhas pelo seu milheiro: <strong>${brl(v.milhas/1000*ref)} + taxas não informadas</strong></p>`).join("");
+  if (t && t.aviso && !(e.milhas > 0)) html += `<p class="mu">${t.aviso}</p>`;
+  $("res-" + rota).innerHTML = html;
+}
+const calcularTudo = () => ROTAS.forEach(([rota]) => calcular(rota));
+
+document.querySelector("main").addEventListener("input", ev => {
+  const {rota, campo} = ev.target.dataset;
+  if (!rota) return;
+  const v = ev.target.value;
+  if (campo === "prog") {
+    programa[rota] = v;
+    $("milhas-" + rota).innerHTML = blocoMilhas(rota);
+    $("milhas-" + rota).querySelector("select").focus();
+  } else estado(rota)[campo] = numero(v);
+  calcular(rota);
+});
+
+$("refs").innerHTML = Object.entries(refs).map(([p,v]) =>
+  `<label${PROGRAMAS[p].rotulo ? ' class="bloco"' : ""}>${esc(p)} R$ <input type="number" min="0" step="0.01" value="${v ?? ""}" data-p="${esc(p)}" placeholder="digite">${PROGRAMAS[p].rotulo ? ` <span class="mu">${esc(PROGRAMAS[p].rotulo)}</span>` : ""}</label>`).join("");
+$("refs").addEventListener("input", e => {
+  refs[e.target.dataset.p] = numero(e.target.value) ?? 0;
+  calcularTudo();
+});
+calcularTudo();
+</script>
+</body>
+</html>
