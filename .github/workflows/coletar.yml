@@ -1,0 +1,44 @@
+name: Coleta diaria de precos
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, 09:17 UTC (06:17 em Brasilia)
+  workflow_dispatch: # botao "Run workflow"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coleta-precos
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Guardar os arquivos anteriores
+        run: cp precos.js "$RUNNER_TEMP/precos_anterior.js"
+
+      - name: Coletar precos
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          TRAVELPAYOUTS_MARKER: "832860"
+        run: python3 coletar.py
+
+      - name: Conferir a coleta antes de gravar
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          TRAVELPAYOUTS_MARKER: "832860"
+        run: python3 verificar_coleta.py "$RUNNER_TEMP/precos_anterior.js"
+
+      # So chega aqui se os passos acima passaram.
+      - name: Fazer commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add precos.js historico.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Coleta automatica de precos $(date -u +%F)"
+          git push
