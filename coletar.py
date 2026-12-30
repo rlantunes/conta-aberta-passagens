@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import sys
+import threading
 import time
 import urllib.parse
 
@@ -34,6 +35,29 @@ def idade_do_link(link, agora):
 def no_mes(ida, volta, mes):
     return ida.startswith(mes) and volta.startswith(mes)
 
+# Limites para a coleta nunca ficar presa (o workflow tem os seus por cima).
+LIMITE_CHAMADA = 20        # segundos por tentativa, contando a resposta inteira
+TENTATIVAS = 2             # por consulta
+LIMITE_COLETA = 22 * 60    # segundos para a coleta toda
+MAX_FALHAS_SEGUIDAS = 10   # rotas-mês seguidas sem nenhuma resposta
+
+
+def chamar_limitado(caminho, params, token):
+    """chamar() com prazo total por tentativa. Devolve (json, erro)."""
+    for tentativa in range(TENTATIVAS):
+        resposta = []
+        fio = threading.Thread(
+            target=lambda r=resposta: r.append(chamar(caminho, params, token)), daemon=True)
+        fio.start()
+        fio.join(LIMITE_CHAMADA)
+        corpo, erro = resposta[0] if resposta else (
+            None, "sem resposta em {}s".format(LIMITE_CHAMADA))
+        if not erro or "401" in str(erro):
+            break
+        if tentativa + 1 < TENTATIVAS:
+            time.sleep(2)
+    return corpo, erro
+
 
 def busca_v3(origem, destino, mes, token, agora):
     """Menor preço com link entre os mercados consultados."""
@@ -43,7 +67,7 @@ def busca_v3(origem, destino, mes, token, agora):
     for mercado in (("it", "pt", "br") if europa else MERCADOS):
         if europa and mercado == "br" and achados:
             break
-        corpo, erro = chamar("/aviasales/v3/prices_for_dates", {
+        corpo, erro = chamar_limitado("/aviasales/v3/prices_for_dates", {
             "origin": origem, "destination": destino,
             "departure_at": mes, "return_at": mes, "one_way": "false",
             "currency": "brl", "market": mercado, "sorting": "price", "limit": 30,
@@ -69,7 +93,7 @@ def busca_v3(origem, destino, mes, token, agora):
 
 def busca_v2(origem, destino, mes, token, agora):
     """Reserva quando a v3 não tem preço: não traz link da oferta."""
-    corpo, erro = chamar("/v2/prices/latest", {
+    corpo, erro = chamar_limitado("/v2/prices/latest", {
         "origin": origem, "destination": destino, "currency": "brl",
         "period_type": "month", "beginning_of_period": mes + "-01",
         "one_way": "false", "trip_class": 0, "sorting": "price", "limit": 1000,
@@ -144,11 +168,21 @@ def main():
     marcador = os.environ.get("TRAVELPAYOUTS_MARKER", "").strip()
     agora = datetime.datetime.now(datetime.timezone.utc)
     meses, falhas = {}, 0
+    total, n, seguidas = len(MESES) * len(ROTAS), 0, 0
+    com_erro = []
+    inicio = time.monotonic()
+    print("Coletando {} rotas-mês...".format(total), flush=True)
     for mes in MESES:
         rotas = meses[mes] = []
         for origem, destino in ROTAS:
             nome = origem + "-" + destino
             rotulo = nome + " " + mes
+            n += 1
+            decorrido = time.monotonic() - inicio
+            if decorrido > LIMITE_COLETA:
+                sys.exit("A coleta passou de {} min (parou em {}/{}). precos.js não foi alterado.".format(
+                    LIMITE_COLETA // 60, n - 1, total))
+            print("[{}/{}] {} ({:.0f}s)".format(n, total, rotulo, decorrido), flush=True)
             achados_v3, erros = busca_v3(origem, destino, mes, token, agora)
             achados_v2, erros_v2 = busca_v2(origem, destino, mes, token, agora)
             erros += erros_v2
@@ -159,8 +193,16 @@ def main():
                 print("  {}: erro {}".format(rotulo, erro.replace(token, "***")))
             if any("401" in str(e) for e in erros):
                 sys.exit("A API recusou a chave (401). precos.js não foi alterado.")
+            if erros:
+                com_erro.append(rotulo)
             if preco is None and erros:
                 falhas += 1
+                seguidas += 1
+                if seguidas >= MAX_FALHAS_SEGUIDAS:
+                    sys.exit("{} rotas-mês seguidas falharam: API indisponível ou limitando. "
+                             "precos.js não foi alterado.".format(seguidas))
+            else:
+                seguidas = 0
             for opcao in opcoes:
                 opcao["link"] = com_marcador(opcao["link"], marcador)
             rotas.append({"rota": nome, "preco": preco, "opcoes": opcoes, "falhou": preco is None and bool(erros)})
@@ -170,7 +212,10 @@ def main():
             else:
                 print("{}: sem preço".format(rotulo))
 
-    if falhas == len(MESES) * len(ROTAS):
+    print("Consultas terminadas em {:.0f}s.".format(time.monotonic() - inicio))
+    if com_erro:
+        print("Rotas-mês com consulta que falhou ({}): {}".format(len(com_erro), ", ".join(com_erro)))
+    if falhas == total:
         sys.exit("Todas as consultas falharam. precos.js não foi alterado.")
     coleta = agora.isoformat(timespec="seconds")
     historico = le_historico()
